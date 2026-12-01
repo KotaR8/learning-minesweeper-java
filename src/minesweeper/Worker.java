@@ -1,9 +1,9 @@
 package minesweeper;
 
-public class Worker extends Unit {
+public class Worker extends Unit implements Flagger {
 
     public Worker() {
-        super("作業員", 20);   // 使用回数は多い
+        super("作業員", 5);   // 使用回数は多い
     }
     
     // 開いたマスに接していて、まだ開いていないマスだけ選べる
@@ -18,21 +18,34 @@ public class Worker extends Unit {
 
     // 1マスを開く
     @Override
-    public boolean act(Board board, int y, int x) {
-        consumeUse();
-        return board.open(y, x);
+    public ActionResult act(Board board, int y, int x) {
+        ActionResult result = board.open(y, x);
+        if (result.isAccepted()) {
+            consumeUse();   // 受け付けられたときだけ、使用回数を減らす
+        }
+        return result;
     }
 
-    // 旗を立てる・外す（作業員だけができる）
     @Override
-    public boolean canFlag() {
-        return true;
+    public ActionResult flag(Board board, int y, int x) {
+        ActionResult result = board.toggleFlag(y, x);
+        if (result.isAccepted()) {
+            consumeUse();
+        }
+        return result;
     }
-    @Override
-    public boolean flag(Board board, int y, int x) {
-        consumeUse();
-        board.toggleFlag(y, x);
-        return false;
-    }
+    
+    
+	/* 旗を立てる・外す（作業員だけができる）
+	@Override
+	public boolean canFlag() {
+	    return true;
+	}
+	@Override
+	public boolean flag(Board board, int y, int x) {
+	    consumeUse();
+	    board.toggleFlag(y, x);
+	    return false;
+	}*/
 
 }

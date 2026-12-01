@@ -1,6 +1,7 @@
 package minesweeper;
 
-import java.util.Random;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public abstract class Unit {
     private final String name;
@@ -53,38 +54,55 @@ public abstract class Unit {
         return false;
     }
     // 行動する。地雷を踏んだら true を返す（子クラスごとに中身が違う）
-    public abstract boolean act(Board board, int y, int x);
+    public abstract ActionResult act(Board board, int y, int x);
     
-    // 旗を立てられるか（基本はできない。できるユニットだけ true にする）
-    public boolean canFlag() {
-        return false;
-    }
-
-    // 旗を立てる。基本はできない（できるユニットだけ上書きする）
-    public boolean flag(Board board, int y, int x) {
-        System.out.println(name + "は旗を立てられません");
-        return false;
-    }
+	/* インターフェースへ移動
+	 *  旗を立てられるか（基本はできない。できるユニットだけ true にする）
+	public boolean canFlag() {
+	    return false;
+	}
+	
+	// 旗を立てる。基本はできない（できるユニットだけ上書きする）
+	public boolean flag(Board board, int y, int x) {
+	    System.out.println(name + "は旗を立てられません");
+	    return false;
+	}*/
+    
     // 中心 (cy, cx) から radius の範囲で、安全なマスをランダムに count 個開ける
     protected void openRandomSafeCells(Board board, int cy, int cx, int radius, int count) {
-        int size = (radius * 2 + 1) * (radius * 2 + 1);
-        int[] ys = new int[size];
-        int[] xs = new int[size];
-        int n = 0;   // 候補のマスの数
+    	ArrayList<int[]> candidates = new ArrayList<>();   // 候補の一覧
 
+    	/* ArrayListを使う前
+    	 * int size = (radius * 2 + 1) * (radius * 2 + 1);
+		int[] ys = new int[size];
+		int[] xs = new int[size];
+		int n = 0;   // 候補のマスの数
+		*/
         // 候補を集める：地雷でなく、開いていなくて、旗もないマス
         for (int y = cy - radius; y <= cy + radius; y++) {
             for (int x = cx - radius; x <= cx + radius; x++) {
                 Cell c = board.getCell(y, x);   // 盤面の外なら null
                 if (c != null && !c.isMine() && !c.isOpened() && !c.isFlagged()) {
-                    ys[n] = y;
-                    xs[n] = x;
-                    n++;
+                	candidates.add(new int[] { y, x });   // 候補を足す
+                	/*ys[n] = y;
+					xs[n] = x;
+					n++;*/
                 }
             }
         }
+        
+        Collections.shuffle(candidates);   // ランダムに並べ替える
 
-        Random random = new Random();
+        int opened = 0;
+        for (int[] pos : candidates) {
+            if (opened >= count) {
+                break;
+            }
+            if (!board.getCell(pos[0], pos[1]).isOpened()) {   // 連鎖で開いていたら飛ばす
+                board.open(pos[0], pos[1]);
+                opened++;
+                
+        /*Random random = new Random();
         int opened = 0;
         while (opened < count && n > 0) {
             int i = random.nextInt(n);
@@ -95,11 +113,11 @@ public abstract class Unit {
             ys[i] = ys[n - 1];
             xs[i] = xs[n - 1];
             n--;
-
+*/
             // 連鎖オープンですでに開いていたら飛ばす
-            if (!board.getCell(y, x).isOpened()) {
-                board.open(y, x);
-                opened++;
+            //if (!board.getCell(y, x).isOpened()) {
+              //board.open(y, x);
+               // opened++;
             }
         }
     }

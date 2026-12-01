@@ -13,9 +13,9 @@ public class Drone extends Unit {
     }
 
     @Override
-    public boolean act(Board board, int y, int x) {
+    public ActionResult act(Board board, int y, int x) {
         consumeUse();
         openRandomSafeCells(board, y, x, 2, 5);
-        return false;
+        return ActionResult.SUCCESS;
     }
 }

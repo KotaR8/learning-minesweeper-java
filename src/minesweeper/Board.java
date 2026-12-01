@@ -44,6 +44,9 @@ public class Board {
     
     // コンストラクタ：盤面を作ってすぐ使える状態にする
     public Board(int rows, int cols, int mineCount) { //行、列、地雷数をMainで入れる
+    	 if (mineCount >= rows * cols) { //例外処理　地雷の数がマスの数以上だと、永遠に止まらなくなる
+             throw new IllegalArgumentException("地雷の数は、マスの数より少なくしてください");
+         }
         this.rows = rows; //行
         this.cols = cols; //列
         this.cells = new Cell[rows][cols];//2次元配列　指定された配列の数で「空の箱」を作る。中身はまだ null
@@ -135,85 +138,38 @@ public class Board {
 		}
 	}
 
-   public void print() {  //盤面の表示
-	   
-		for (int y = 0; y < rows; y++) {
-			   for (int x = 0; x < cols; x++) {
-			       Cell c = cells[y][x];
-			       
-			       if (c.isOpened()) {
-			           if (c.isMine()) {
-			               System.out.print("* ");
-			           } else if (c.getAdjacentMines() == 0) {
-			               System.out.print(". ");
-			           } else {
-			               System.out.print(c.getAdjacentMines() + " ");
-			           }
-			       } else if (c.isFlagged()) { //旗があるか
-			           System.out.print("F "); //あるならFと表示
-			       } else {
-			           System.out.print("# "); //ないなら#と表示
-			       }
-			   }
-			   System.out.println();
-			}
-		    
-	   }
-		
-	
-
-   // 確認用の表示：全部のマスを見せる（今までの print と同じ）
-    public void printAnswer() {
-    	
-		for (int y = 0; y < rows; y++) {
-			   for (int x = 0; x < cols; x++) {
-			       Cell c = cells[y][x];
-               
-               if (c.isMine()) {
-                   System.out.print("* ");
-               } else if (c.getAdjacentMines() == 0) {
-                   System.out.print(". ");
-               } else {
-                   System.out.print(c.getAdjacentMines() + " ");
-               }
-           }
-           System.out.println();
-       }
-    }
-    
+  
 
     
     
     // 条件分岐　マスを開く。地雷を開いてしまったら true、それ以外は false を返す
-    public boolean open(int y, int x) {
+    public ActionResult  open(int y, int x) {
+    	
         // 1. 盤面の外ならなにもしない
     	if (!isInside(y, x)) { //！マークを忘れると内側判定になるから注意
-    	    System.out.println("盤面の外です");
-    	    return false;
+    		return ActionResult.OUT_OF_BOARD;
     	}
 
         Cell c = cells[y][x];
 
         // 2. すでに開いているならなにもしない
         if (c.isOpened()) {
-            System.out.println("すでに開いています");
-            return false;
+        	return ActionResult.ALREADY_OPENED;
         }
         
        // 3.旗が立っているなら何もしない
         if (c.isFlagged()) {
-            System.out.println("旗が立っています。先に旗を外してください");
-            return false;
+        	return ActionResult.FLAGGED;
         }
         
        //連鎖に対応
         if (c.isMine()) {
         	c.open();
-            return true;      // 地雷を踏んだ
+        	 return ActionResult.MINE_HIT;      // 地雷を踏んだ
         }
 
         floodOpen(y, x);      // 安全なマスなら、連鎖も含めて開く
-        return false;
+        return ActionResult.SUCCESS;
     }
     
     
@@ -259,20 +215,19 @@ public class Board {
     }
     
  // 旗を立てる。すでに立っていれば外す
-    public void toggleFlag(int y, int x) {
+    public ActionResult toggleFlag(int y, int x) {
     	if (!isInside(y, x)) {
-    	    System.out.println("盤面の外です");
-    	    return;
+    		 return ActionResult.OUT_OF_BOARD;
     	}
 
         Cell c = cells[y][x];
 
         if (c.isOpened()) {
-            System.out.println("開いているマスには旗を立てられません");
-            return;
+        	 return ActionResult.CANNOT_FLAG_OPENED;
         }
 
         c.toggleFlag();   // 旗の切り替え → Cell にお願いする
+        return ActionResult.SUCCESS;
     }
 
     // すべての地雷に旗があり、地雷でないマスに旗が1つもなければ true
@@ -288,5 +243,54 @@ public class Board {
         return true;
     }
 }
+    
+	/* ConsoleViewに移動
+	 *    public void print() {  //盤面の表示
+	 	   
+			for (int y = 0; y < rows; y++) {
+				   for (int x = 0; x < cols; x++) {
+				       Cell c = cells[y][x];
+				       
+				       if (c.isOpened()) {
+				           if (c.isMine()) {
+				               System.out.print("* ");
+				           } else if (c.getAdjacentMines() == 0) {
+				               System.out.print(". ");
+				           } else {
+				               System.out.print(c.getAdjacentMines() + " ");
+				           }
+				       } else if (c.isFlagged()) { //旗があるか
+				           System.out.print("F "); //あるならFと表示
+				       } else {
+				           System.out.print("# "); //ないなら#と表示
+				       }
+				   }
+				   System.out.println();
+				}
+			    
+		   }
+			
+		
+	
+	   // 確認用の表示：全部のマスを見せる（今までの print と同じ）
+	public void printAnswer() {
+		
+			for (int y = 0; y < rows; y++) {
+				   for (int x = 0; x < cols; x++) {
+				       Cell c = cells[y][x];
+	           
+	           if (c.isMine()) {
+	               System.out.print("* ");
+	           } else if (c.getAdjacentMines() == 0) {
+	               System.out.print(". ");
+	           } else {
+	               System.out.print(c.getAdjacentMines() + " ");
+	           }
+	       }
+	       System.out.println();
+	   }
+	}
+	*/
+
 
 

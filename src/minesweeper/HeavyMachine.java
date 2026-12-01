@@ -31,17 +31,15 @@ public class HeavyMachine extends Unit {
     }
     
     @Override
-    public boolean act(Board board, int y, int x) {
+    public ActionResult act(Board board, int y, int x) {
         consumeUse();
 
         if (touchesWrongFlag(board, y, x)) {
-            System.out.println("旗の位置が間違っていました。重機が爆発しました");
-            return true;   // ゲームオーバー
+            return ActionResult.EXPLODED;   // メッセージは ConsoleView が出す
         }
 
         openRandomSafeCells(board, y, x, 1, 3);
-        return false;
+        return ActionResult.SUCCESS;
     }
-     
     
  }
