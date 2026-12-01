@@ -22,7 +22,7 @@ public class Main { //起動用のclass
 	  public static void main(String[] args) {
 		  
 		  		 
-		  Board board = new Board(3, 3, 3);  // 行3×列3、地雷3個
+		  Board board = new Board(5, 5, 3);  // 行5×列5、地雷3個
 		  
 		  
 		  
@@ -43,10 +43,10 @@ public class Main { //起動用のclass
 	            }
 	            
 
-	            System.out.print("行を入力 (1-" + board.rows + "): ");
+	            System.out.print("行を入力 (1-" + board.getRows() + "): "); //getterに置換
 	            int y = scanner.nextInt() -1 ;// 内部の番号（0始まり）に直す
 
-	            System.out.print("列を入力 (1-" + board.cols + "): ");
+	            System.out.print("列を入力 (1-" + board.getCols() + "): "); //getterに置換
 	            int x = scanner.nextInt() -1 ;
 
 	            if (action == 1) {
@@ -64,37 +64,22 @@ public class Main { //起動用のclass
 	                board.toggleFlag(y, x);
 	                
 	            } 
-	        }
+	            // 勝ちの判定：開く・旗のどちらの操作のあとでも調べる
+	            if (!gameOver) {
+	                if (board.isCleared()) {
+	                    gameOver = true;
+	                    board.print();
+	                    System.out.println("すべての安全なマスを開きました。クリア！");
+	                } else if (board.allMinesFlagged()) {
+	                    gameOver = true;
+	                    board.print();
+	                    System.out.println("すべての地雷に旗を立てました。クリア！");
+	                    board.printAnswer();
+	                }
+	            }
 
+	        }
 	        scanner.close();
 	    }
-		  /*  System.out.println("--- 答え（確認用） ---");
-	        board.printAnswer();
-	        
-	     // 安全なマスを開く
-	        boolean hit = board.open(0, 0);
-	        System.out.println("地雷を踏んだ？ " + hit);
-	        board.print();
-
-	        // 例外的なケース
-	        board.open(0, 0);     // もう一度開く
-	        board.open(10, 10);   // 盤面の外
-
-	        // 答えの盤面で * の位置を見て、その座標を指定する
-	        boolean hit2 = board.open(0, 2);
-	        System.out.println("地雷を踏んだ？ " + hit2);
-	        board.print();
-	    }*/
-
-			/* System.out.println("--- プレイヤーに見える盤面 ---");
-			 board.print();   // 全部 # のはず
-			
-			 // 試しに数マスだけ開いた状態にする
-			 board.cells[0][0].opened = true;
-			 board.cells[2][2].opened = true;
-			
-			 System.out.println("--- 2マス開けたあと ---");
-			 board.print();
-	  }*/
 	  
 }
