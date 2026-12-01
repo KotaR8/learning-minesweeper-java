@@ -79,6 +79,32 @@ public class Board {
         return y >= 0 && y < rows && x >= 0 && x < cols;
     }
     
+ // スタート地点：周囲に地雷がないマスをランダムに探して開く（連鎖で広がる）
+    public void openStartArea() {
+        Random random = new Random();
+
+        // まず、周囲の地雷が0のマスを探す
+        for (int i = 0; i < 1000; i++) {
+            int y = random.nextInt(rows);
+            int x = random.nextInt(cols);
+            Cell c = cells[y][x];
+            if (!c.isMine() && c.getAdjacentMines() == 0) {
+                open(y, x);
+                return;
+            }
+        }
+
+        // 見つからなければ、地雷でないマスを開ける
+        for (int i = 0; i < 1000; i++) {
+            int y = random.nextInt(rows);
+            int x = random.nextInt(cols);
+            if (!cells[y][x].isMine()) {
+                open(y, x);
+                return;
+            }
+        }
+    }
+    
    // 全マスについて、周囲8マスの地雷数を数えて adjacentMines に入れる
     void countAdjacentMines() {
 		for (int y = 0; y < rows; y++) { //どのマスの

@@ -1,98 +1,126 @@
-/*Cell（マス）クラス
-
-持つデータ：地雷かどうか、開かれているか、旗が立っているか、周囲の地雷数
-持つ動き：開く、旗を立てる／外す
-
-Board（盤面）クラス
-
-持つデータ：Cellの2次元配列、縦横サイズ、地雷数
-持つ動き：地雷をランダム配置、周囲の地雷数を計算、マスを開く（0なら周囲を連鎖して開く）、勝ち負けの判定
-
-Game（ゲーム進行）クラス
-
-入力を受け取り、Boardに指示を出す*/
-
-
-
 package minesweeper;
 
 import java.util.Scanner;
 
-public class Main { //起動用のclass
+public class Main {
 	
-	
-	public static void main(String[] args) {
 
-		Scanner scanner = new Scanner(System.in); // 入力を受け取る機械を作る
 
-		Difficulty[] all = Difficulty.values(); // EASY, NORMAL, HARD の配列
+    // 使用回数が残っているユニットが1つでもあれば true
+    static boolean anyUnitLeft(Unit[] units) {
+        for (int i = 0; i < units.length; i++) {
+            if (units[i].hasUsesLeft()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-		int choice = 0;
-		while (choice < 1 || choice > all.length) {
-			System.out.println("難易度を選んでください");
-			for (int i = 0; i < all.length; i++) {
-				System.out.println((i + 1) + ": " + all[i].getLabel());
-			}
-			choice = scanner.nextInt();
-		}
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
 
-		Difficulty d = all[choice - 1];
-		Board board = new Board(d.getRows(), d.getCols(), d.getMines());
-		
-		
-		
+        // 難易度を選ぶ
+        Difficulty[] all = Difficulty.values();
+        int choice = 0;
+        while (choice < 1 || choice > all.length) {
+            System.out.println("難易度を選んでください");
+            for (int i = 0; i < all.length; i++) {
+                Difficulty d = all[i];
+                System.out.println((i + 1) + ": " + d.getLabel()
+                        + "（" + d.getRows() + "×" + d.getCols()
+                        + "、地雷" + d.getMines() + "個）");
+            }
+            choice = scanner.nextInt();
+        }
 
-		boolean gameOver = false;
+        Difficulty selected = all[choice - 1];
+        Board board = new Board(selected.getRows(), selected.getCols(), selected.getMines());
 
-		while (!gameOver) {
-			board.print();
+        Unit[] units = { new Worker(), new HeavyMachine(), new Drone() };
+        
+        board.openStartArea();   // スタート地点を開ける
 
-			System.out.print("操作を選択 (1:開く 2:旗): ");
-			int action = scanner.nextInt();
+        boolean gameOver = false;
+        int turns = 0;
 
-			// 操作の番号が正しくないときは、ここで知らせてやり直す
-			if (action != 1 && action != 2) {
-				System.out.println("1か2を入力してください");
-				continue; // この回の残りを飛ばして、ループの最初に戻る
-			}
+        while (!gameOver) {
+            board.print();
+            System.out.println(); //改行
 
-			System.out.print("行を入力 (1-" + board.getRows() + "): "); //getterに置換
-			int y = scanner.nextInt() - 1;// 内部の番号（0始まり）に直す
+            // 使えるユニットの一覧
+            for (int i = 0; i < units.length; i++) {
+                System.out.println((i + 1) + ": " + units[i].getName()
+                        + "（残り" + units[i].getUsesLeft() + "回）");
+            }
 
-			System.out.print("列を入力 (1-" + board.getCols() + "): "); //getterに置換
-			int x = scanner.nextInt() - 1;
+            System.out.print("ユニットを選択: ");
+            int u = scanner.nextInt();
+            if (u < 1 || u > units.length) {
+                System.out.println("番号が違います");
+                System.out.println();
+                continue;
+            }
 
-			if (action == 1) {
-				if (board.open(y, x)) {
-					gameOver = true;
-					System.out.println("地雷を踏みました。ゲームオーバー！");
-					board.printAnswer();
-				} else if (board.isCleared()) {
-					gameOver = true;
-					board.print();
-					System.out.println("すべての安全なマスを開きました。クリア！");
-				}
+            Unit unit = units[u - 1];
+            if (!unit.hasUsesLeft()) {
+                System.out.println(unit.getName() + "はもう使えません");
+                System.out.println();
+                continue;
+            }
 
-			} else {
-				board.toggleFlag(y, x);
+            System.out.print("操作を選択 (1:行動 2:旗): ");
+            int action = scanner.nextInt();
+            if (action != 1 && action != 2) {
+                System.out.println("1か2を入力してください");
+                System.out.println();
+                continue;
+            }
+            // ↓ 追加：旗を立てられないユニットは、行・列を聞く前にここで止める
+            if (action == 2 && !unit.canFlag()) {
+                System.out.println(unit.getName() + "は旗を立てられません");
+                System.out.println();
+                continue;
+            }
+            System.out.print("行を入力 (1-" + board.getRows() + "): ");
+            int y = scanner.nextInt() - 1;
 
-			}
-			// 勝ちの判定：開く・旗のどちらの操作のあとでも調べる
-			if (!gameOver) {
-				if (board.isCleared()) {
-					gameOver = true;
-					board.print();
-					System.out.println("すべての安全なマスを開きました。クリア！");
-				} else if (board.allMinesFlagged()) {
-					gameOver = true;
-					board.print();
-					System.out.println("すべての地雷に旗を立てました。クリア！");
-					board.printAnswer();
-				}
-			}
+            System.out.print("列を入力 (1-" + board.getCols() + "): ");
+            int x = scanner.nextInt() - 1;
+            
+            // ↓ 追加：そのユニットで選べるマスか
+            if (!unit.canSelect(board, y, x)) {
+                System.out.println(unit.getName() + "では、そのマスは選べません");
+                continue;
+            }
 
-		}
-		scanner.close();
-	}
-	  
+
+            boolean hit;
+            if (action == 1) {
+                hit = unit.act(board, y, x);
+            } else {
+                hit = unit.flag(board, y, x);
+            }
+            turns++;
+
+            if (hit) {
+                gameOver = true;
+                System.out.println("地雷を踏みました。ゲームオーバー！");
+                board.printAnswer();
+            } else if (board.isCleared()) {
+                gameOver = true;
+                board.print();
+                System.out.println("すべての安全なマスを開きました。クリア！（" + turns + "ターン）");
+            } else if (board.allMinesFlagged()) {
+                gameOver = true;
+                board.print();
+                System.out.println("すべての地雷に旗を立てました。クリア！（" + turns + "ターン）");
+            } else if (!anyUnitLeft(units)) {
+                gameOver = true;
+                System.out.println("使えるユニットがなくなりました。ゲームオーバー！");
+                board.printAnswer();
+            }
+        }
+
+        scanner.close();
+    }
 }
