@@ -234,6 +234,8 @@ java minesweeper.Main
 | README.mdの日本語が文字化けする | ファイルはUTF-8だが、Eclipseの標準の文字コードが別だった | ファイルのプロパティで、文字コードをUTF-8にする |
 | 数字以外を入力すると、`InputMismatchException` でプログラムが止まる | `nextInt()` は、数字として読めない入力を、読まずに残したまま例外を投げる | `try-catch` で受け止めて、再入力してもらう。`catch` の中で `scanner.next()` を呼んで、残った入力を読み捨てる（しないと、同じエラーを永遠に繰り返す） |
 | 定数に置き換えたら、画面に `SYMBOL_MINE` と表示される。「使用されていません」の警告も出る | `return "SYMBOL_MINE";` のように、定数の名前を引用符で囲んでいた。引用符の中は、ただの文字として扱われる | 引用符を外して、`return SYMBOL_MINE;` にする。引用符あり＝文字そのもの、なし＝名前（変数や定数）の中身 |
+| `git push` で、Windows の警告「Windows 上では実行できないか、エラーを含んでいます（0xc0e90002）」が出る | Windows 11 の Smart App Control が、Git の通信用の部品（`libssh2-1.dll`、`libzstd.dll`）をブロックした | Eclipse の Git 機能（EGit）で、`git.exe` を使わずに送信する。Smart App Control は、一度オフにすると元に戻せないので、慎重に判断する |
+| EcripseのEGit でプッシュすると、「`git-receive-pack not permitted`」と出る | 接続はできているが、トークンに、書き込みの権限がなかった（Fine-grained token の Contents が不足） | トークンの Contents を、Read and write にする。保存された古い認証情報が残っていたら、削除して入れ直す |
 
 ### 4-2. 理解に迷って質問したこと
 
